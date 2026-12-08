@@ -1,0 +1,8 @@
+'use strict';
+const $=id=>document.getElementById(id);
+let shifts=null;
+function invalidate(){shifts=null;$('download').disabled=true;$('rows').replaceChildren();$('totals').textContent='Preview required.';}
+$('rota').addEventListener('input',invalidate);
+$('file').addEventListener('change',async()=>{invalidate();try{const f=$('file').files[0];if(!f)return;if(f.size>4000000)throw Error('CSV exceeds 4 MB');$('rota').value=await f.text();$('status').textContent='CSV loaded. Preview before export.';}catch(e){$('status').textContent=e.message;}});
+$('preview').addEventListener('click',()=>{invalidate();try{shifts=RotaSync.parse($('rota').value);const s=RotaSync.summary(shifts);$('totals').textContent=shifts.length+' shifts • '+(s.minutes/60).toFixed(2)+' paid hours • '+s.earnings.toFixed(2)+' estimated gross earnings'+(s.unpriced?' ('+s.unpriced+' shifts without rates)':'');for(const x of shifts){const tr=document.createElement('tr');for(const v of [x.date,x.start,x.endDate===x.date?x.end:x.endDate+' '+x.end,x.workplace,(x.paidMinutes/60).toFixed(2)]){const td=document.createElement('td');td.textContent=v;tr.append(td);} $('rows').append(tr);}$('download').disabled=false;$('status').textContent='Preview ready.';}catch(e){$('status').textContent=e.message;}});
+$('download').addEventListener('click',()=>{if(!shifts)return;try{const url=URL.createObjectURL(new Blob([RotaSync.ics(shifts)],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='rotasync.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$('status').textContent='Export failed: '+e.message;}});
