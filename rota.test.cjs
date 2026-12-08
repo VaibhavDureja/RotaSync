@@ -1,0 +1,10 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {csv,parse,summary,ics,fold}=require('./rota.js');
+test('quoted CSV and CRLF',()=>assert.deepEqual(csv('a,b\r\n"x,y","a""b"\r\n'),[['a','b'],['x,y','a"b']]));
+test('overnight and pay',()=>{const s=parse('date,start,end,workplace,break_minutes,hourly_rate\n2027-01-31,22:00,06:00,"Site, A",30,12');assert.equal(s[0].endDate,'2027-02-01');assert.deepEqual(summary(s),{minutes:450,earnings:90,unpriced:0});});
+test('invalid input',()=>{for(const row of ['2027-02-30,09:00,10:00,0','2027-01-01,09:00,09:00,0','2027-01-01,09:00,10:00,60'])assert.throws(()=>parse('date,start,end,break_minutes\n'+row));});
+test('missing pay is tracked',()=>assert.equal(summary(parse('date,start,end\n2027-01-01,08:00,09:00')).unpriced,1));
+test('calendar escaping and floating overnight',()=>{const s=parse('date,start,end,workplace\n2027-01-01,22:00,01:00,"A; B, C"');const x=ics(s,{now:new Date('2026-12-08T00:00:00Z'),uid:()=> 'test'});assert.match(x,/DTEND:20270102T010000\r\n/);assert.ok(x.includes('SUMMARY:A\\; B\\, C'));assert.ok(x.endsWith('END:VCALENDAR\r\n'));});
+test('UTF-8 folding',()=>{for(const l of fold('SUMMARY:'+ 'é'.repeat(100)).split('\r\n'))assert.ok(Buffer.byteLength(l)<=75);});
+test('malformed quoting',()=>assert.throws(()=>csv('"a"x,b')));
