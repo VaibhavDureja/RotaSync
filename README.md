@@ -16,7 +16,7 @@ Install [Node.js 24 or later](https://nodejs.org/), then run these commands in
 a terminal. The app has no package dependencies.
 
 ```sh
-git clone https://github.com/VaibhavDureja/rota-studio.git
+git clone --branch rota-studio --single-branch https://github.com/VaibhavDureja/RotaSync.git rota-studio
 cd rota-studio
 npm start
 ```

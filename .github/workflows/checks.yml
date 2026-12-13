@@ -2,7 +2,7 @@ name: Checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, rota-studio]
   pull_request:
 
 permissions:
