@@ -6,6 +6,9 @@ generates a monthly draft you can review, adjust, and export.
 
 ## Try the browser demo
 
+Download the [demo ZIP](https://github.com/VaibhavDureja/RotaSync/archive/refs/heads/rota-studio-demo.zip),
+unzip it, and open `Rota-Studio.html` in Chrome.
+
 Start with Harbour House, a fictional hostel, or choose **Setup assistant** to
 enter your own example. The demo stores work in the current browser. Export a
 CSV if you want to keep or share the resulting rota.
